@@ -2,7 +2,7 @@
 
 Running notes, newest decisions first. Each one names what it rules out.
 
-- **2026-12-11: a project site.** The drawings, 3D model, bill of materials and the
+- **2026-12-10: a project site.** The drawings, 3D model, bill of materials and the
   force calculations (as notebooks you can run) live here, built from the repository.
 - **2026-12-10: first force calculations** ([calculations](../calculations/index.md)).
   The tower can't tip in normal use: the 2:1 stack-side line forces hold it down harder

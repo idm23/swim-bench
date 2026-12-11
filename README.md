@@ -14,7 +14,8 @@ notebooks you can run.
 | Path | What |
 |---|---|
 | `docs/` | The site's pages (MkDocs Material); `docs/design/notes.md` is the running design log |
-| `docs/build/tower.md` | Tower bill of materials, cut list and assembly notes |
+| `docs/build/tower.md` | Tower bill of materials and cut list |
+| `docs/build/assembly.md` | Step-by-step assembly guide; its pictures come from the 3D model's `?step=N&still=1` view |
 | `docs/model/tower3d.html` | Interactive three.js model of the tower |
 | `docs/calculations/*.ipynb` | Tipping, sliding, landing-pad and strut-section notebooks, executed on every site build |
 | `src/swim_bench/` | The calculation code the notebooks use (no runtime dependencies) |

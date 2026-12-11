@@ -36,6 +36,7 @@ nav:
       - Design notes: design/notes.md
   - Build:
       - Tower parts list: build/tower.md
+      - Assembly guide: build/assembly.md
   - Calculations:
       - Findings and method: calculations/index.md
       - Strut section: calculations/01-strut-section.ipynb

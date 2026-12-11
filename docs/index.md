@@ -5,8 +5,8 @@ barbell plates. This site is the build log: the design, the parts, and the force
 calculations behind them, which you can rerun yourself.
 
 !!! note "Status, December 2026"
-    Design stage. The tower comes first; its parts list is drafted and its statics are
-    checked. The bench and paddles are still drawings.
+    Design stage. The tower comes first: its parts list, assembly guide and statics are
+    drafted. The bench and paddles are still drawings.
 
 ## What it is
 
@@ -43,7 +43,11 @@ attachments and a custom bench.
 
 - **[Tower parts list](build/tower.md)**
 
-    Every part with a purchase link, a cut list and assembly notes.
+    Every part with a purchase link, and the cut list.
+
+- **[Assembly guide](build/assembly.md)**
+
+    Step by step from cut strut to a loaded, tested tower, with a 3D view of each step.
 
 - **[Calculations](calculations/index.md)**
 

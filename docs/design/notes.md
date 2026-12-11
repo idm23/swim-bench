@@ -2,6 +2,19 @@
 
 Running notes, newest decisions first. Each one names what it rules out.
 
+- **2026-12-10: tower draft 2 and an [assembly guide](../build/assembly.md).** Writing the
+  guide showed that draft 1's joints bolted brackets to strut sides, which are solid on
+  half-slot strut, and that its carriage couldn't slide. Draft 2 bolts every joint to an
+  open face or a slotted back. Only four holes are drilled, at the base of the post. To
+  get there:
+    - the crossbars sit on top of the head arm, and the post is 3-1/4″ shorter, so the
+      pulleys stay at the same height;
+    - the carriage clamps to the post's open face with one bolt;
+    - the feet move to the slots at ±28″, and a third foot sits under the stack;
+    - the brackets go from 12 to 6.
+  It also adopts the calculations' recommendations: rubber under the feet, a foam yoga
+  block on a plywood plate as the landing pad, and the third foot.
+
 - **2026-12-10: a project site.** The drawings, 3D model, bill of materials and the
   force calculations (as notebooks you can run) live here, built from the repository.
 - **2026-12-10: first force calculations** ([calculations](../calculations/index.md)).

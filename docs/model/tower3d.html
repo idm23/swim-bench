@@ -52,6 +52,7 @@ ul.parts li .sw{width:10px;height:10px;border-radius:2px;flex:none;margin-top:7p
 ul.parts li span{display:flex;gap:8px}
 .note{font-size:13px;color:var(--mute);margin:0}
 .err{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+body.still .app{grid-template-columns:1fr}body.still aside,body.still .hint{display:none}
 @media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.view{height:64vh;min-height:380px}aside{border-left:0;border-top:1px solid var(--rule)}}
 @media(max-width:600px){h1{font-size:28px}.tag{font-size:13px;padding:2px 5px}}
 </style>
@@ -69,7 +70,7 @@ ul.parts li span{display:flex;gap:8px}
 <p class="lede">One plate stack, two separate lines at 2:1. Whichever hand is further through its pull lifts the stack; the other line goes slack.</p>
 </div>
 <div class="stats">
-<div><b>88⅜″</b><span>tall (2.24 m)</span></div>
+<div><b>≈ 88″</b><span>tall (2.24 m)</span></div>
 <div><b>59 × 48″</b><span>footprint</span></div>
 <div><b>½</b><span>stack travel per stroke</span></div>
 </div>
@@ -89,7 +90,7 @@ ul.parts li span{display:flex;gap:8px}
 <div>
 <h2>Parts</h2>
 <ul class="parts" id="parts"></ul>
-<p class="note" style="margin-top:10px">Hover a part to light it up. Bolts and spring nuts aren't drawn. Dimensions in inches, from the tower bill of materials (draft 1); pulley hang angles are approximate.</p>
+<p class="note" style="margin-top:10px">Hover a part to light it up. Bolts and spring nuts aren't drawn. Dimensions in inches, from the tower bill of materials (draft 2); pulley hang angles are approximate.</p>
 </div>
 </aside>
 </div>
@@ -104,15 +105,18 @@ const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
 
 // ---- dimensions (inches) ----
 const A = 0.8125;                 // half strut width
-const POST_TOP = 3.25 + 83.5;     // post stands on the upper (fore-aft) rail
+const POST_LEN = 80.25;
+const POST_TOP = 3.25 + POST_LEN;  // post stands on the upper (fore-aft) rail
 const ARM_Y = POST_TOP + A;       // head arm centre
-const XBAR_Y = POST_TOP - A;      // crossbars hang under the arm
-const EYE_Y = POST_TOP - 1.625 - 0.5;
+const XBAR_Y = POST_TOP + 1.625 + A; // crossbars sit on top of the arm
+const EYE_Y = POST_TOP + 1.625 - 0.5; // eyes just under the crossbars
 const TOPY = 79, R = 1.75;        // top pulley centres, sheave radius
 const XRC = -18 + A;              // rear crossbar x, at the arm's rear end
-const XF = 1.0;                   // front crossbar x
+const XF = A;                     // front crossbar x, over the post's front face
 const ZL = 4.25, ZD = 7.75, ZF = 6; // line z, dead-end z, floating pulley z
-const YOKE_Y = 19.0, FLOAT_Y = 23.0;
+const PAD = 4.75;                 // 3/4" plywood plate + 4" foam block under the stack
+const XE = XF + 2 * R;            // exit pulley x: its line drops straight from the front-top pulley
+const YOKE_Y = 19.0 + PAD, FLOAT_Y = 23.0 + PAD;
 const STROKE = 31;                // hand travel per pull (0.8 m)
 
 // ---- renderer ----
@@ -153,6 +157,8 @@ const KIND = {
   orange: { color: 0xc2560f, metalness: 0.2, roughness: 0.5 },
   iron: { color: 0x2b2e31, metalness: 0.35, roughness: 0.7 },
   rope: { color: 0x1d5fd1, metalness: 0.05, roughness: 0.55 },
+  ply: { color: 0xb08a5a, metalness: 0, roughness: 0.85 },
+  foam: { color: 0x5b8f7a, metalness: 0, roughness: 0.95 },
   wood: { color: 0x8a6a43, metalness: 0, roughness: 0.8, transparent: true, opacity: 0.22, depthWrite: false },
 };
 const mats = {};
@@ -217,20 +223,19 @@ function bracketL(a, p1, s1, p2, s2) { box(a, 'steel', 'brackets', ...s1, p1); b
 // ---- base: cross rail on the floor, fore-aft rail on top, strut-offcut feet ----
 strut('base', 48, V(0, A, 0), Z, Y);
 strut('base', 59, V(-0.5, 1.625 + A, 0), X, Y);
-[-27, 26].forEach(x => strut('base', 6, V(x, A, 0), Z, Y));
-[1, -1].forEach(q => bracketL('base', V(q * (A + 0.125), 3.25 + 1.75, 0), [0.25, 3.5, 1.625], V(q * (A + 1.75), 3.25 + 0.125, 0), [3.5, 0.25, 1.625]));
-[1, -1].forEach(s => bracketL('base', V(0, 1.625 + 1.75, s * (A + 0.125)), [1.625, 3.5, 0.25], V(0, 1.75, s * (A + 0.125 + 1.75)), [1.625, 0.25, 3.5]));
+[-28, 28, -18].forEach(x => strut('base', 6, V(x, A, 0), Z, Y));
+[1, -1].forEach(q => bracketL('post', V(q * (A + 0.125), 3.25 + 1.75, 0), [0.25, 3.5, 1.625], V(q * (A + 1.75), 3.25 + 0.125, 0), [3.5, 0.25, 1.625]));
+[1, -1].forEach(s => bracketL('post', V(0, 1.625 + 1.75, s * (A + 0.125)), [1.625, 3.5, 0.25], V(0, 1.75, s * (A + 0.125 + 1.75)), [1.625, 0.25, 3.5]));
 
 // ---- post ----
-strut('post', 83.5, V(0, 3.25 + 83.5 / 2, 0), Y, X);
+strut('post', POST_LEN, V(0, 3.25 + POST_LEN / 2, 0), Y, X);
 
 // ---- head: arm, crossbars, top pulleys, dead ends ----
 strut('head', 24, V(-6, ARM_Y, 0), X, V(0, -1, 0));
 strut('head', 12, V(XF, XBAR_Y, 0), Z, V(0, -1, 0));
 strut('head', 18, V(XRC, XBAR_Y, 0), Z, V(0, -1, 0));
+[1, -1].forEach(q => bracketL('head', V(q * (A + 0.125), POST_TOP - 1.75, 0), [0.25, 3.5, 1.625], V(q * (A + 1.75), POST_TOP - 0.125, 0), [3.5, 0.25, 1.625]));
 [1, -1].forEach(s => {
-  bracketL('head', V(0, POST_TOP - 1.75, s * (A + 0.125)), [1.625, 3.5, 0.25], V(-1.75, ARM_Y, s * (A + 0.125)), [3.5, 1.625, 0.25]);
-  [XF, XRC].forEach(x => bracketL('head', V(x, ARM_Y, s * (A + 0.125)), [1.625, 1.625, 0.25], V(x, POST_TOP - 0.125, s * (A + 1.6)), [1.625, 0.25, 3.0]));
   eyeBolt('head', V(XF, EYE_Y, s * ZL), true);
   eyeBolt('head', V(XRC, EYE_Y, s * ZL), true);
   eyeBolt('head', V(XRC, EYE_Y, s * ZD), true);
@@ -241,14 +246,12 @@ strut('head', 18, V(XRC, XBAR_Y, 0), Z, V(0, -1, 0));
 // ---- carriage (built at height 0, moved to h) ----
 strut('carriage', 12, V(1.625, 0, 0), Z, X);
 [1, -1].forEach(s => {
-  box('carriage', 'steel', 'brackets', 3.4, 1.625, 0.25, V(0.9, 0, s * (A + 0.125)));
-  box('carriage', 'steel', 'brackets', 0.25, 1.625, 3.5, V(1.625 - A - 0.125, 0, s * (A + 1.75)));
   ring('carriage', 'steel', 'eyes', 0.45, 0.12, V(2.75, 0.2, s * ZL), Z);
-  pulley('carriage', V(4.5, 2.5, s * ZL), Z, V(-1.75, -2.3, 0));
+  pulley('carriage', V(XE, 2.5, s * ZL), Z, V(2.75 - XE, -2.3, 0));
 });
 
 // ---- yoke and floating pulleys (built at rest, lifted by the stroke) ----
-strut('yoke', 12, V(XRC, YOKE_Y, 0), Z, Y);
+strut('yoke', 14, V(XRC, YOKE_Y, 0), Z, Y);
 [1, -1].forEach(s => {
   cyl('yoke', 'steel', 'eyes', 0.19, 1.6, V(XRC, YOKE_Y + 1.0, s * ZF), Y, 12);
   pulley('yoke', V(XRC, FLOAT_Y, s * ZF), X, V(0, -1, 0));
@@ -256,11 +259,15 @@ strut('yoke', 12, V(XRC, YOKE_Y, 0), Z, Y);
 eyeBolt('yoke', V(XRC, YOKE_Y - 1.6, 0), true);
 
 // ---- stack: quick link, pin, flange, your plates ----
-ring('stack', 'steel', 'pin', 0.55, 0.14, V(XRC, 16.2, 0), X);
-cyl('stack', 'steel', 'pin', 0.5, 12, V(XRC, 9.25, 0), Y);
-cyl('stack', 'steel', 'pin', 2.3, 0.4, V(XRC, 3.45, 0), Y);
-let py = 3.65;
+ring('stack', 'steel', 'pin', 0.55, 0.14, V(XRC, 16.2 + PAD, 0), X);
+cyl('stack', 'steel', 'pin', 0.5, 12, V(XRC, 9.25 + PAD, 0), Y);
+cyl('stack', 'steel', 'pin', 2.3, 0.4, V(XRC, 3.45 + PAD, 0), Y);
+let py = 3.65 + PAD;
 [[4.5, 1.1], [4.5, 1.1], [4.0, 0.8], [4.0, 0.8]].forEach(([r, t]) => { cyl('stack', 'iron', 'plates', r, t, V(XRC, py + t / 2, 0), Y, 40); py += t + 0.04; });
+
+// ---- landing pad: plywood plate bolted to the rail, foam block on top ----
+box('pad', 'ply', 'pad', 8, 0.75, 8, V(XRC, 3.25 + 0.375, 0));
+box('pad', 'foam', 'pad', 6, 4, 9, V(XRC, 4.0 + 2, 0));
 
 // ---- paddles: plate, ring and bridle, one per hand (moved each frame) ----
 const paddles = [1, -1].map(s => {
@@ -300,7 +307,7 @@ const arc = (c, u, v, r, a0, a1, n = 6) => Array.from({ length: n + 1 }, (_, i) 
   const t = a0 + (a1 - a0) * i / n; return c.clone().addScaledVector(u, r * Math.cos(t)).addScaledVector(v, r * Math.sin(t));
 });
 function linePath(s, h, rise, disp, slack) {
-  const z = s * ZL, E = V(4.5, h + 2.5, z), P = V(E.x + 30 + disp, E.y - R, z), B = V(E.x, E.y - R, z);
+  const z = s * ZL, E = V(XE, h + 2.5, z), P = V(E.x + 30 + disp, E.y - R, z), B = V(E.x, E.y - R, z);
   const pts = [];
   const f = slack > 0 ? Math.min(Math.sqrt(3 * P.distanceTo(B) * slack / 8), P.y - 0.4) : 0;
   for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(P.clone().lerp(B, t).addScaledVector(Y, -4 * f * t * (1 - t))); }
@@ -315,13 +322,14 @@ function linePath(s, h, rise, disp, slack) {
 
 // ---- labels ----
 const LABELS = [
-  ['post', 'Post · 83½″', V(0, 60, 0)],
-  ['head', 'Head: arm 24″, crossbars 12″ + 18″', V(-8, ARM_Y + 1, 0)],
+  ['post', 'Post · 80¼″', V(0, 60, 0)],
+  ['head', 'Head: arm 24″, crossbars on top', V(-8, XBAR_Y + 1.5, 0)],
   ['head', 'Top pulleys × 4', V(XF, TOPY + 2.5, 4.25)],
-  ['carriage', 'Exit carriage · slides 12–36″', V(4.5, 5, 6)],
+  ['carriage', 'Exit carriage · slides 12–36″', V(XE, 5, 6)],
   ['yoke', 'Yoke + floating pulleys', V(XRC, FLOAT_Y + 2.6, -6)],
-  ['stack', 'Loading pin + your plates', V(XRC - 4, 4, 0)],
-  ['base', 'Base · 59 × 48″', V(24, 3.3, 0)],
+  ['stack', 'Loading pin + your plates', V(XRC - 4, 4 + PAD, 0)],
+  ['pad', 'Landing pad', V(XRC + 5, 7, 6)],
+  ['base', 'Base · 59 × 48″, three feet', V(24, 3.3, 0)],
   ['paddles', 'Paddle (separate build)', V(0, 7, 0)],
 ];
 const labelBox = document.getElementById('labels');
@@ -330,11 +338,12 @@ const tags = LABELS.map(([a, text]) => { const d = document.createElement('div')
 // ---- parts list ----
 const PARTS = [
   ['strut', 'Strut channel, 1⅝″ 12-ga', '3 sticks', '#aab0b6'],
-  ['brackets', '90° brackets', '12', '#9da3a9'],
+  ['brackets', '90° brackets', '6', '#9da3a9'],
   ['pulleys', '90 mm swivel pulleys', '8', '#1e2124'],
   ['eyes', 'Shoulder eye bolts', '11', '#9da3a9'],
   ['rope', '3/16″ Dyneema lines', '2 × 21 ft', '#1d5fd1'],
   ['pin', 'Loading pin + quick link', '1', '#9da3a9'],
+  ['pad', 'Landing pad: foam on plywood', '1', '#5b8f7a'],
   ['paddles', 'Paddles (separate build)', '2', '#c2560f'],
   ['plates', 'Your plates (not in the BOM)', '—', '#2b2e31'],
 ];
@@ -368,6 +377,27 @@ $('e').addEventListener('input', () => { $('eOut').textContent = `${Math.round($
 $('lab').addEventListener('change', () => { labelBox.style.display = $('lab').checked ? '' : 'none'; });
 $('bench').addEventListener('change', () => { G('bench').visible = $('bench').checked; });
 
+// ---- build steps: ?step=N shows the tower as built after step N of the assembly guide ----
+const Q = new URLSearchParams(location.search);
+const STEPS = [[], ['base'], ['post'], ['head'], ['carriage'], ['pad'], ['yoke', 'stack'], ['paddles']];
+const STEP = Math.max(0, Math.min(STEPS.length - 1, Math.floor(+Q.get('step') || 0)));
+const STILL = Q.has('still');
+const STEP_VIEW = { 1: [V(56, 34, 62), V(-1, 2, 0)], 3: [V(46, 100, 58), V(-6, 76, 0)], 4: [V(52, 40, 60), V(2, 22, 0)], 5: [V(22, 32, 56), V(-14, 6, 0)] };
+if (STILL) { document.documentElement.dataset.theme = Q.get('theme') || 'light'; document.body.classList.add('still'); playing = false; phase = 0; setPlay(); }
+if (STEP) {
+  const built = new Set(STEPS.slice(1, STEP + 1).flat()), fresh = new Set(STEPS[STEP]);
+  Object.entries(asm).forEach(([k, g]) => {
+    if (k === 'bench') { g.visible = false; $('bench').checked = false; return; }
+    g.visible = built.has(k);
+    if (fresh.has(k) && STEP < STEPS.length - 1) g.traverse(o => {
+      if (o.isMesh) { o.material = o.material.clone(); o.material.emissive.setHex(0xd2560a); o.material.emissiveIntensity = 0.3; }
+    });
+  });
+  tags.forEach((t, i) => { if (!fresh.has(t.a) && !(STEP === STEPS.length - 1)) t.d.style.visibility = 'hidden'; });
+  if (STEP_VIEW[STEP]) { HOME_POS.copy(STEP_VIEW[STEP][0]); HOME_TGT.copy(STEP_VIEW[STEP][1]); resetView(); }
+}
+const linesBuilt = !STEP || STEP === STEPS.length - 1;
+
 const EXPLODE = { base: V(0, -10, 0), head: V(0, 14, 0), carriage: V(16, 0, 0), yoke: V(-14, 8, 0), stack: V(-16, -2, 0), paddles: V(14, 0, 0) };
 
 function resize() {
@@ -392,7 +422,7 @@ function frame(now) {
   G('carriage').position.y += h;
   G('yoke').position.y += rise; G('stack').position.y += rise;
 
-  const showLines = e < 0.02;
+  const showLines = e < 0.02 && linesBuilt;
   [1, -1].forEach((s, i) => {
     const slack = 2 * rise - disp[i];
     const { pts, P } = linePath(s, h, rise, disp[i], slack);

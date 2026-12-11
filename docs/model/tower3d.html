@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swim tower 3D assembly</title>
+<meta name="claude:search" content="An interactive 3D model of a DIY plate-loaded cable tower for dryland swim training, built from steel strut channel with swivel pulleys and two separate 2:1 lines feeding one weight stack. Orbit the model, play an alternating freestyle stroke to watch the stack rise and the idle line go slack, explode the parts apart, slide the exit carriage height, and hover the parts list to highlight each piece. Resembles a home-gym cable machine or functional trainer shown in a CAD viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a workshop assembly drawing, calm and exact
+   IDEA: the shop drawing you can pick up and turn in your hands
+   PICTURE: the tower itself, large, mid-stroke, cables moving
+   COLOUR and TYPE: galvanized steel on a concrete ground, cable blue, orange for moving parts; Inter Tight + Inter
+   LAYOUT: model fills the left, a narrow spec and controls column on the right; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#e6e4de,#14171a);--bg2:light-dark(#f3f2ee,#1c2024);--panel:light-dark(#f8f7f4,#1b1f23);--ink:light-dark(#1d2126,#e9e7e2);--mute:light-dark(#545a61,#a7adb4);--rule:light-dark(#d5d1c7,#2f353b);--blue:light-dark(#1d5fd1,#7aa6f2);--orange:light-dark(#b24d0b,#f2914f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh}
+.view{position:relative;background:radial-gradient(120% 90% at 40% 30%,var(--bg2),var(--bg));overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hint{position:absolute;left:16px;bottom:14px;font-size:13px;color:var(--mute);pointer-events:none}
+.labels{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:13px;line-height:1.2;padding:3px 7px;border-radius:4px;background:var(--panel);border:1px solid var(--rule);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:var(--mute)}
+.tag.hot{border-color:var(--orange);color:var(--orange)}
+aside{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:28px 24px 32px;display:flex;flex-direction:column;gap:22px}
+h1{font:600 32px/1.05 "Inter Tight",Inter,sans-serif;margin:0;text-wrap:balance}
+.lede{margin:8px 0 0;color:var(--mute);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-block:1px solid var(--rule);padding:12px 0}
+.stats b{display:block;font:600 20px/1.1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.stats span{font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--bg2);color:var(--ink);cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+label.rng{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}
+label.rng output{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+label.rng input{grid-column:1/-1;width:100%;accent-color:var(--blue);height:28px}
+label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.read{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;min-height:2.6em}
+h2{font:600 17px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+ul.parts{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+ul.parts li{display:flex;justify-content:space-between;gap:12px;padding:9px 6px;border-bottom:1px solid var(--rule);font-size:15px;cursor:default;border-radius:4px}
+ul.parts li:hover,ul.parts li:focus{background:var(--bg2);outline:none}
+ul.parts li i{font-style:normal;color:var(--mute);white-space:nowrap}
+ul.parts li .sw{width:10px;height:10px;border-radius:2px;flex:none;margin-top:7px}
+ul.parts li span{display:flex;gap:8px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.err{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.view{height:64vh;min-height:380px}aside{border-left:0;border-top:1px solid var(--rule)}}
+@media(max-width:600px){h1{font-size:28px}.tag{font-size:13px;padding:2px 5px}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="view" id="view">
+<div class="labels" id="labels"></div>
+<p class="hint">Drag to orbit · scroll or pinch to zoom · right-drag to pan</p>
+<div class="err" id="err">The 3D viewer couldn't start in this browser (WebGL is needed).</div>
+</div>
+<aside>
+<div>
+<h1>Swim tower, 3D assembly</h1>
+<p class="lede">One plate stack, two separate lines at 2:1. Whichever hand is further through its pull lifts the stack; the other line goes slack.</p>
+</div>
+<div class="stats">
+<div><b>88⅜″</b><span>tall (2.24 m)</span></div>
+<div><b>59 × 48″</b><span>footprint</span></div>
+<div><b>½</b><span>stack travel per stroke</span></div>
+</div>
+<div class="ctl">
+<div class="row">
+<button class="primary" id="play" aria-pressed="false">Play stroke</button>
+<button id="reset">Reset view</button>
+</div>
+<div class="read" id="read" aria-live="off"></div>
+<label class="rng">Exit carriage height <output id="hOut">24″ · 610 mm</output><input type="range" id="h" min="12" max="36" step="1" value="24"></label>
+<label class="rng">Explode parts <output id="eOut">0%</output><input type="range" id="e" min="0" max="1" step="0.01" value="0"></label>
+<div class="row">
+<label class="chk"><input type="checkbox" id="lab" checked> Labels</label>
+<label class="chk"><input type="checkbox" id="bench" checked> Bench outline</label>
+</div>
+</div>
+<div>
+<h2>Parts</h2>
+<ul class="parts" id="parts"></ul>
+<p class="note" style="margin-top:10px">Hover a part to light it up. Bolts and spring nuts aren't drawn. Dimensions in inches, from the tower bill of materials (draft 1); pulley hang angles are approximate.</p>
+</div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const view = document.getElementById('view');
+if (!window.THREE || !THREE.OrbitControls) { document.getElementById('err').style.display = 'grid'; throw new Error('three.js did not load'); }
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
+
+// ---- dimensions (inches) ----
+const A = 0.8125;                 // half strut width
+const POST_TOP = 3.25 + 83.5;     // post stands on the upper (fore-aft) rail
+const ARM_Y = POST_TOP + A;       // head arm centre
+const XBAR_Y = POST_TOP - A;      // crossbars hang under the arm
+const EYE_Y = POST_TOP - 1.625 - 0.5;
+const TOPY = 79, R = 1.75;        // top pulley centres, sheave radius
+const XRC = -18 + A;              // rear crossbar x, at the arm's rear end
+const XF = 1.0;                   // front crossbar x
+const ZL = 4.25, ZD = 7.75, ZF = 6; // line z, dead-end z, floating pulley z
+const YOKE_Y = 19.0, FLOAT_Y = 23.0;
+const STROKE = 31;                // hand travel per pull (0.8 m)
+
+// ---- renderer ----
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+catch (err) { document.getElementById('err').style.display = 'grid'; throw err; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 1, 2000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+const HOME_POS = V(108, 70, 104), HOME_TGT = V(0, 43, 0);
+const resetView = () => { camera.position.copy(HOME_POS); controls.target.copy(HOME_TGT); controls.update(); };
+resetView();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x5a5852, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+sun.position.set(70, 160, 90);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 110, bottom: -40, near: 10, far: 400 });
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.16 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const grid = new THREE.GridHelper(240, 20, 0x8a8f94, 0x8a8f94);
+grid.material.transparent = true; grid.material.opacity = 0.28; scene.add(grid);
+
+// ---- materials per part, so a part can be lit up ----
+const KIND = {
+  strut: { color: 0xaab0b6, metalness: 0.55, roughness: 0.42 },
+  steel: { color: 0x9da3a9, metalness: 0.7, roughness: 0.35 },
+  nylon: { color: 0x1e2124, metalness: 0.1, roughness: 0.6 },
+  orange: { color: 0xc2560f, metalness: 0.2, roughness: 0.5 },
+  iron: { color: 0x2b2e31, metalness: 0.35, roughness: 0.7 },
+  rope: { color: 0x1d5fd1, metalness: 0.05, roughness: 0.55 },
+  wood: { color: 0x8a6a43, metalness: 0, roughness: 0.8, transparent: true, opacity: 0.22, depthWrite: false },
+};
+const mats = {};
+const mat = (kind, part) => {
+  const id = kind + '|' + part;
+  if (!mats[id]) { mats[id] = new THREE.MeshStandardMaterial(KIND[kind]); mats[id].userData.part = part; }
+  return mats[id];
+};
+
+// ---- assemblies: groups that explode and move ----
+const root = new THREE.Group(); scene.add(root);
+const asm = {};
+const G = (k) => asm[k] || (asm[k] = Object.assign(new THREE.Group(), { name: k }), root.add(asm[k]), asm[k]);
+const put = (mesh, a) => { mesh.castShadow = true; mesh.receiveShadow = true; G(a).add(mesh); return mesh; };
+const basis = (o, axis, up) => {
+  const z = axis.clone().normalize(), y = up.clone().normalize(), x = new THREE.Vector3().crossVectors(y, z);
+  o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+};
+const alongY = (o, dir) => o.quaternion.setFromUnitVectors(Y, dir.clone().normalize());
+
+const strutShape = (() => {
+  const t = 0.105, l = 0.42, s = new THREE.Shape();
+  s.moveTo(-A, -A);
+  [[A, -A], [A, A], [A - l, A], [A - l, A - t], [A - t, A - t], [A - t, -A + t], [-A + t, -A + t], [-A + t, A - t], [-A + l, A - t], [-A + l, A], [-A, A]].forEach(p => s.lineTo(p[0], p[1]));
+  return s;
+})();
+function strut(a, len, c, axis, open) {
+  const g = new THREE.ExtrudeGeometry(strutShape, { depth: len, bevelEnabled: false });
+  g.translate(0, 0, -len / 2);
+  const m = new THREE.Mesh(g, mat('strut', 'strut'));
+  basis(m, axis, open); m.position.copy(c); return put(m, a);
+}
+function box(a, kind, part, w, h, d, c) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(kind, part));
+  m.position.copy(c); return put(m, a);
+}
+function cyl(a, kind, part, r, len, c, dir, seg = 28) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), mat(kind, part));
+  alongY(m, dir); m.position.copy(c); return put(m, a);
+}
+function ring(a, kind, part, r, tube, c, normal) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 10, 28), mat(kind, part));
+  m.quaternion.setFromUnitVectors(Z, normal.clone().normalize()); m.position.copy(c); return put(m, a);
+}
+function eyeBolt(a, at, down) {               // eye below the bar, shank up into it
+  const d = down ? 1 : -1;
+  ring(a, 'steel', 'eyes', 0.45, 0.12, at, X);
+  cyl(a, 'steel', 'eyes', 0.19, 2.2, at.clone().add(V(0, d * 1.4, 0)), Y, 12);
+}
+function pulley(a, c, axle, eyeDir) {         // swivel pulley: sheave, cheeks, shank, ring
+  cyl(a, 'nylon', 'pulleys', R, 0.7, c, axle, 36);
+  const off = axle.clone().normalize().multiplyScalar(0.45);
+  cyl(a, 'steel', 'pulleys', 1.95, 0.1, c.clone().add(off), axle, 36);
+  cyl(a, 'steel', 'pulleys', 1.95, 0.1, c.clone().sub(off), axle, 36);
+  const e = eyeDir.clone().normalize();
+  cyl(a, 'steel', 'pulleys', 0.2, 2.6, c.clone().addScaledVector(e, 2.2), e, 10);
+  const side = new THREE.Vector3().crossVectors(e, axle).normalize();
+  ring(a, 'steel', 'pulleys', 0.42, 0.1, c.clone().addScaledVector(e, 3.75), side);
+}
+function bracketL(a, p1, s1, p2, s2) { box(a, 'steel', 'brackets', ...s1, p1); box(a, 'steel', 'brackets', ...s2, p2); }
+
+// ---- base: cross rail on the floor, fore-aft rail on top, strut-offcut feet ----
+strut('base', 48, V(0, A, 0), Z, Y);
+strut('base', 59, V(-0.5, 1.625 + A, 0), X, Y);
+[-27, 26].forEach(x => strut('base', 6, V(x, A, 0), Z, Y));
+[1, -1].forEach(q => bracketL('base', V(q * (A + 0.125), 3.25 + 1.75, 0), [0.25, 3.5, 1.625], V(q * (A + 1.75), 3.25 + 0.125, 0), [3.5, 0.25, 1.625]));
+[1, -1].forEach(s => bracketL('base', V(0, 1.625 + 1.75, s * (A + 0.125)), [1.625, 3.5, 0.25], V(0, 1.75, s * (A + 0.125 + 1.75)), [1.625, 0.25, 3.5]));
+
+// ---- post ----
+strut('post', 83.5, V(0, 3.25 + 83.5 / 2, 0), Y, X);
+
+// ---- head: arm, crossbars, top pulleys, dead ends ----
+strut('head', 24, V(-6, ARM_Y, 0), X, V(0, -1, 0));
+strut('head', 12, V(XF, XBAR_Y, 0), Z, V(0, -1, 0));
+strut('head', 18, V(XRC, XBAR_Y, 0), Z, V(0, -1, 0));
+[1, -1].forEach(s => {
+  bracketL('head', V(0, POST_TOP - 1.75, s * (A + 0.125)), [1.625, 3.5, 0.25], V(-1.75, ARM_Y, s * (A + 0.125)), [3.5, 1.625, 0.25]);
+  [XF, XRC].forEach(x => bracketL('head', V(x, ARM_Y, s * (A + 0.125)), [1.625, 1.625, 0.25], V(x, POST_TOP - 0.125, s * (A + 1.6)), [1.625, 0.25, 3.0]));
+  eyeBolt('head', V(XF, EYE_Y, s * ZL), true);
+  eyeBolt('head', V(XRC, EYE_Y, s * ZL), true);
+  eyeBolt('head', V(XRC, EYE_Y, s * ZD), true);
+  pulley('head', V(XF, TOPY, s * ZL), Z, Y);
+  pulley('head', V(XRC + R, TOPY, s * ZL), Z, V(-R, EYE_Y - TOPY, 0));
+});
+
+// ---- carriage (built at height 0, moved to h) ----
+strut('carriage', 12, V(1.625, 0, 0), Z, X);
+[1, -1].forEach(s => {
+  box('carriage', 'steel', 'brackets', 3.4, 1.625, 0.25, V(0.9, 0, s * (A + 0.125)));
+  box('carriage', 'steel', 'brackets', 0.25, 1.625, 3.5, V(1.625 - A - 0.125, 0, s * (A + 1.75)));
+  ring('carriage', 'steel', 'eyes', 0.45, 0.12, V(2.75, 0.2, s * ZL), Z);
+  pulley('carriage', V(4.5, 2.5, s * ZL), Z, V(-1.75, -2.3, 0));
+});
+
+// ---- yoke and floating pulleys (built at rest, lifted by the stroke) ----
+strut('yoke', 12, V(XRC, YOKE_Y, 0), Z, Y);
+[1, -1].forEach(s => {
+  cyl('yoke', 'steel', 'eyes', 0.19, 1.6, V(XRC, YOKE_Y + 1.0, s * ZF), Y, 12);
+  pulley('yoke', V(XRC, FLOAT_Y, s * ZF), X, V(0, -1, 0));
+});
+eyeBolt('yoke', V(XRC, YOKE_Y - 1.6, 0), true);
+
+// ---- stack: quick link, pin, flange, your plates ----
+ring('stack', 'steel', 'pin', 0.55, 0.14, V(XRC, 16.2, 0), X);
+cyl('stack', 'steel', 'pin', 0.5, 12, V(XRC, 9.25, 0), Y);
+cyl('stack', 'steel', 'pin', 2.3, 0.4, V(XRC, 3.45, 0), Y);
+let py = 3.65;
+[[4.5, 1.1], [4.5, 1.1], [4.0, 0.8], [4.0, 0.8]].forEach(([r, t]) => { cyl('stack', 'iron', 'plates', r, t, V(XRC, py + t / 2, 0), Y, 40); py += t + 0.04; });
+
+// ---- paddles: plate, ring and bridle, one per hand (moved each frame) ----
+const paddles = [1, -1].map(s => {
+  const g = new THREE.Group(); g.name = 'paddle';
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.25, 13, 8.3), mat('orange', 'paddles'));
+  plate.position.set(5, 0, 0); plate.castShadow = true; g.add(plate);
+  const rg = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.12, 10, 24), mat('steel', 'paddles'));
+  rg.quaternion.setFromUnitVectors(Z, Y); g.add(rg);
+  [[5, -6.0, 0], [5, 5.6, 3.4], [5, 5.6, -3.4]].forEach(p => {
+    const v = V(...p), m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, v.length(), 6), mat('rope', 'rope'));
+    alongY(m, v); m.position.copy(v.clone().multiplyScalar(0.5)); g.add(m);
+  });
+  G('paddles').add(g); return g;
+});
+
+// ---- bench outline for context (not part of the tower) ----
+box('bench', 'wood', 'bench', 70, 1.5, 12, V(75, 33.5 - 0.75, 0));
+box('bench', 'wood', 'bench', 7.5, 1.5, 9, V(36, 33.5 - 0.75, 0));
+
+// ---- lines: a pool of thin cylinders per hand, re-laid each frame ----
+const lineMat = mat('rope', 'rope');
+const pools = [0, 1].map(() => Array.from({ length: 64 }, () => {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1, 8), lineMat);
+  m.castShadow = true; root.add(m); return m;
+}));
+const tmp = new THREE.Vector3();
+function lay(pool, pts) {
+  for (let i = 0; i < pool.length; i++) {
+    const m = pool[i];
+    if (i >= pts.length - 1) { m.visible = false; continue; }
+    const a = pts[i], b = pts[i + 1]; tmp.subVectors(b, a);
+    const len = tmp.length(); if (len < 1e-4) { m.visible = false; continue; }
+    m.visible = true; m.scale.set(1, len, 1); alongY(m, tmp); m.position.addVectors(a, b).multiplyScalar(0.5);
+  }
+}
+const arc = (c, u, v, r, a0, a1, n = 6) => Array.from({ length: n + 1 }, (_, i) => {
+  const t = a0 + (a1 - a0) * i / n; return c.clone().addScaledVector(u, r * Math.cos(t)).addScaledVector(v, r * Math.sin(t));
+});
+function linePath(s, h, rise, disp, slack) {
+  const z = s * ZL, E = V(4.5, h + 2.5, z), P = V(E.x + 30 + disp, E.y - R, z), B = V(E.x, E.y - R, z);
+  const pts = [];
+  const f = slack > 0 ? Math.min(Math.sqrt(3 * P.distanceTo(B) * slack / 8), P.y - 0.4) : 0;
+  for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(P.clone().lerp(B, t).addScaledVector(Y, -4 * f * t * (1 - t))); }
+  pts.push(...arc(E, X, Y, R, -Math.PI / 2, -Math.PI));
+  const F = V(XF, TOPY, z), Rr = V(XRC + R, TOPY, z), Fl = V(XRC, FLOAT_Y + rise, s * ZF);
+  pts.push(...arc(F, X, Y, R, 0, Math.PI / 2));
+  pts.push(...arc(Rr, X, Y, R, Math.PI / 2, Math.PI));
+  pts.push(...arc(Fl, V(0, 0, -s), Y, R, 0, -Math.PI, 8));
+  pts.push(V(XRC, EYE_Y - 0.45, s * ZD));
+  return { pts, P };
+}
+
+// ---- labels ----
+const LABELS = [
+  ['post', 'Post · 83½″', V(0, 60, 0)],
+  ['head', 'Head: arm 24″, crossbars 12″ + 18″', V(-8, ARM_Y + 1, 0)],
+  ['head', 'Top pulleys × 4', V(XF, TOPY + 2.5, 4.25)],
+  ['carriage', 'Exit carriage · slides 12–36″', V(4.5, 5, 6)],
+  ['yoke', 'Yoke + floating pulleys', V(XRC, FLOAT_Y + 2.6, -6)],
+  ['stack', 'Loading pin + your plates', V(XRC - 4, 4, 0)],
+  ['base', 'Base · 59 × 48″', V(24, 3.3, 0)],
+  ['paddles', 'Paddle (separate build)', V(0, 7, 0)],
+];
+const labelBox = document.getElementById('labels');
+const tags = LABELS.map(([a, text]) => { const d = document.createElement('div'); d.className = 'tag'; d.textContent = text; labelBox.appendChild(d); return { a, d }; });
+
+// ---- parts list ----
+const PARTS = [
+  ['strut', 'Strut channel, 1⅝″ 12-ga', '3 sticks', '#aab0b6'],
+  ['brackets', '90° brackets', '12', '#9da3a9'],
+  ['pulleys', '90 mm swivel pulleys', '8', '#1e2124'],
+  ['eyes', 'Shoulder eye bolts', '11', '#9da3a9'],
+  ['rope', '3/16″ Dyneema lines', '2 × 21 ft', '#1d5fd1'],
+  ['pin', 'Loading pin + quick link', '1', '#9da3a9'],
+  ['paddles', 'Paddles (separate build)', '2', '#c2560f'],
+  ['plates', 'Your plates (not in the BOM)', '—', '#2b2e31'],
+];
+const list = document.getElementById('parts');
+let hot = null;
+const light = (part) => {
+  hot = part;
+  Object.values(mats).forEach(m => { const on = part && m.userData.part === part; m.emissive.setHex(on ? 0xff6a10 : 0x000000); m.emissiveIntensity = on ? 0.55 : 0; });
+};
+PARTS.forEach(([key, name, qty, sw]) => {
+  const li = document.createElement('li'); li.tabIndex = 0;
+  const l = document.createElement('span'); const swatch = document.createElement('em'); swatch.className = 'sw'; swatch.style.background = sw;
+  const n = document.createElement('span'); n.textContent = name; l.append(swatch, n);
+  const q = document.createElement('i'); q.textContent = qty;
+  li.append(l, q);
+  li.addEventListener('mouseenter', () => light(key)); li.addEventListener('mouseleave', () => light(null));
+  li.addEventListener('focus', () => light(key)); li.addEventListener('blur', () => light(null));
+  list.appendChild(li);
+});
+
+// ---- controls ----
+const $ = (id) => document.getElementById(id);
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing = !reduce, phase = reduce ? 0.9 : 0, last = performance.now(), lastText = 0;
+const setPlay = () => { $('play').textContent = playing ? 'Pause stroke' : 'Play stroke'; $('play').setAttribute('aria-pressed', String(playing)); };
+setPlay();
+$('play').addEventListener('click', () => { playing = !playing; setPlay(); });
+$('reset').addEventListener('click', resetView);
+$('h').addEventListener('input', () => { const h = +$('h').value; $('hOut').textContent = `${h}″ · ${Math.round(h * 25.4)} mm`; });
+$('e').addEventListener('input', () => { $('eOut').textContent = `${Math.round($('e').value * 100)}%`; });
+$('lab').addEventListener('change', () => { labelBox.style.display = $('lab').checked ? '' : 'none'; });
+$('bench').addEventListener('change', () => { G('bench').visible = $('bench').checked; });
+
+const EXPLODE = { base: V(0, -10, 0), head: V(0, 14, 0), carriage: V(16, 0, 0), yoke: V(-14, 8, 0), stack: V(-16, -2, 0), paddles: V(14, 0, 0) };
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(view); resize();
+
+const fmt = (x) => (Math.round(x * 2) / 2).toString().replace('.5', '½');
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) phase += dt / 1.8;
+  const w = phase * Math.PI * 2;
+  const disp = [STROKE * Math.max(0, Math.sin(w)) ** 1.2, STROKE * Math.max(0, Math.sin(w + Math.PI)) ** 1.2];
+  const rise = Math.max(disp[0], disp[1]) / 2;
+  const h = +$('h').value, e = +$('e').value;
+
+  Object.entries(asm).forEach(([k, g]) => {
+    g.position.set(0, 0, 0);
+    if (EXPLODE[k]) g.position.addScaledVector(EXPLODE[k], e);
+  });
+  G('carriage').position.y += h;
+  G('yoke').position.y += rise; G('stack').position.y += rise;
+
+  const showLines = e < 0.02;
+  [1, -1].forEach((s, i) => {
+    const slack = 2 * rise - disp[i];
+    const { pts, P } = linePath(s, h, rise, disp[i], slack);
+    lay(pools[i], showLines ? pts : []);
+    paddles[i].position.copy(P);
+  });
+
+  if (now - lastText > 120) {
+    lastText = now;
+    const lead = disp[0] >= disp[1] ? 0 : 1, idle = 1 - lead;
+    $('read').textContent = `${lead === 0 ? 'Right' : 'Left'} hand pulling ${fmt(disp[lead])}″ · stack up ${fmt(rise)}″ · ${idle === 0 ? 'right' : 'left'} line slack ${fmt(2 * rise - disp[idle])}″`;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+
+  if (labelBox.style.display !== 'none') {
+    const W = view.clientWidth, H = view.clientHeight;
+    tags.forEach((t, i) => {
+      const p = LABELS[i][2].clone().add(G(t.a).position);
+      if (t.a === 'paddles') p.copy(paddles[0].position).add(V(5, 7.5, 0)).add(G('paddles').position);
+      p.project(camera);
+      const vis = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
+      t.d.style.display = vis ? '' : 'none';
+      t.d.style.left = `${(p.x * 0.5 + 0.5) * W}px`; t.d.style.top = `${(-p.y * 0.5 + 0.5) * H - 10}px`;
+      const part = { post: 'strut', head: 'pulleys', carriage: 'brackets', yoke: 'pulleys', stack: 'pin', base: 'strut', paddles: 'paddles' }[t.a];
+      t.d.classList.toggle('hot', hot !== null && hot === part);
+    });
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

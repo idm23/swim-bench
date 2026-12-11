@@ -1,0 +1,69 @@
+site_name: Swim bench
+site_description: A DIY dryland swim trainer for the garage, with its drawings, 3D model, parts list and force calculations.
+site_author: Ian Mackey
+site_url: https://idm23.github.io/swim-bench/
+repo_url: https://github.com/idm23/swim-bench
+repo_name: idm23/swim-bench
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+nav:
+  - Home: index.md
+  - Design:
+      - Drawings: design/drawings.md
+      - 3D model: design/model.md
+      - Design notes: design/notes.md
+  - Build:
+      - Tower parts list: build/tower.md
+  - Calculations:
+      - Findings and method: calculations/index.md
+      - Strut section: calculations/01-strut-section.ipynb
+      - Tipping: calculations/02-tipping.ipynb
+      - Sliding: calculations/03-sliding.ipynb
+      - Landing pad: calculations/04-landing-pad.ipynb
+
+plugins:
+  - search
+  - mkdocs-jupyter:
+      execute: true
+      allow_errors: false
+      include_source: true
+      include_requirejs: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js

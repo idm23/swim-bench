@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "swim-bench"
+version = "0.1.0"
+description = "Design calculations for a DIY dryland swim bench and plate-loaded cable tower"
+readme = "README.md"
+authors = [{ name = "Ian Mackey" }]
+requires-python = ">=3.12"
+# Pure-Python closed-form statics: no runtime dependencies.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pyright>=1.1.390",
+    "ruff>=0.9",
+]
+docs = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.7",
+    "matplotlib>=3.11.2",
+    "mkdocs-jupyter>=0.27.0",
+    "mkdocs-material>=9.8.2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/swim_bench"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # import sorting
+    "N",       # pep8 naming
+    "UP",      # pyupgrade
+    "B",       # bugbear
+    "C4",      # comprehensions
+    "DTZ",     # naive datetimes
+    "T20",     # print: use logging
+    "SIM",     # simplifiable constructs
+    "PTH",     # pathlib over os.path
+    "RUF",     # ruff's own checks
+    "ANN",     # every function annotated, never with Any
+    "PLW0603", # no global statement
+]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+# A suppression comment must not silence the checker: fix the code instead.
+enableTypeIgnoreComments = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"

@@ -58,6 +58,7 @@ class EdgeMargin:
 
     @property
     def safety_factor(self) -> float:
+        """Stabilizing over overturning moment, infinite when nothing overturns."""
         return math.inf if self.overturning <= 0.0 else self.stabilizing / self.overturning
 
 
@@ -69,11 +70,23 @@ class CaseResult:
 
     @property
     def worst_edge(self) -> EdgeMargin:
+        """The edge with the smallest safety factor, the one the tower tips over first."""
         return min(self.edges, key=lambda e: e.safety_factor)
 
 
 def convex_hull(points: Sequence[PlanPoint]) -> tuple[PlanPoint, ...]:
-    """Andrew's monotone chain; returns the hull's corners in order."""
+    """Convex hull of points on the floor, by Andrew's monotone chain.
+
+    Parameters
+    ----------
+    points : Sequence[PlanPoint]
+        Points in any order; duplicates are allowed.
+
+    Returns
+    -------
+    tuple[PlanPoint, ...]
+        The hull's corners, in order around it.
+    """
     pts = sorted(set(points), key=lambda p: (p.x, p.z))
 
     def turn(o: PlanPoint, a: PlanPoint, b: PlanPoint) -> float:
@@ -93,6 +106,20 @@ def convex_hull(points: Sequence[PlanPoint]) -> tuple[PlanPoint, ...]:
 
 
 def edge_margins(forces: Sequence[Force], hull: Sequence[PlanPoint]) -> tuple[EdgeMargin, ...]:
+    """Stabilizing and overturning moments of a set of forces about every hull edge.
+
+    Parameters
+    ----------
+    forces : Sequence[Force]
+        Forces acting on the frame, at their points of application.
+    hull : Sequence[PlanPoint]
+        Corners of the support polygon, in order around it.
+
+    Returns
+    -------
+    tuple[EdgeMargin, ...]
+        One margin per edge, starting with the edge from the first corner to the second.
+    """
     cx = sum(p.x for p in hull) / len(hull)
     cz = sum(p.z for p in hull) / len(hull)
     inside = Vec3(cx, 0.0, cz)
@@ -116,11 +143,37 @@ def edge_margins(forces: Sequence[Force], hull: Sequence[PlanPoint]) -> tuple[Ed
 
 
 def hand_direction(pull: HandPull) -> Vec3:
+    """Direction in which the hand pulls the line.
+
+    Parameters
+    ----------
+    pull : HandPull
+        The pull, whose elevation and azimuth set the direction.
+
+    Returns
+    -------
+    Vec3
+        Unit vector from the exit pulley toward the paddle.
+    """
     el, az = math.radians(pull.elevation_deg), math.radians(pull.azimuth_deg)
     return Vec3(math.cos(el) * math.cos(az), math.sin(el), pull.side * math.cos(el) * math.sin(az))
 
 
 def line_forces(tower: TowerGeometry, case: LoadCase) -> tuple[Force, ...]:
+    """The three line tensions that act on the frame, as listed in the module docstring.
+
+    Parameters
+    ----------
+    tower : TowerGeometry
+        Geometry that places the pulleys and the dead end.
+    case : LoadCase
+        Exit height, pull and sheave efficiency.
+
+    Returns
+    -------
+    tuple[Force, ...]
+        The hand's pull, the line down to the floating pulley and the line up to its dead end.
+    """
     pull, eta, z = case.pull, case.sheave_efficiency, case.pull.side * tower.line_z
     exit_axle = Vec3(tower.exit_pulley_forward, case.exit_height + tower.exit_pulley_rise, z)
     # The line leaves the sheave tangentially; for small elevations that is near its bottom.
@@ -135,6 +188,20 @@ def line_forces(tower: TowerGeometry, case: LoadCase) -> tuple[Force, ...]:
 
 
 def frame_weight_force(tower: TowerGeometry, exit_height: float) -> Force:
+    """The frame's own weight as a single force.
+
+    Parameters
+    ----------
+    tower : TowerGeometry
+        Geometry and weights of the frame.
+    exit_height : float
+        Height of the carriage bar's centre off the floor, in.
+
+    Returns
+    -------
+    Force
+        The total weight, acting down through the centre of mass.
+    """
     parts = tower.frame_parts(exit_height)
     return Force("frame weight", centre_of_mass(parts), DOWN.scale(total_weight(parts)))
 
@@ -145,6 +212,20 @@ def analyse(tower: TowerGeometry, case: LoadCase, *, include_frame_weight: bool 
     Without the frame's weight every force scales with the hand's tension, so the result
     is the limit for an arbitrarily hard pull: the worst case the frame's own weight can
     only improve.
+
+    Parameters
+    ----------
+    tower : TowerGeometry
+        Geometry and weights of the frame.
+    case : LoadCase
+        Exit height, pull and sheave efficiency.
+    include_frame_weight : bool, default True
+        Whether the frame's own weight helps hold it down.
+
+    Returns
+    -------
+    CaseResult
+        The margin about every edge and the friction coefficient needed to keep the feet from sliding.
     """
     forces = list(line_forces(tower, case))
     if include_frame_weight:

@@ -22,10 +22,22 @@ class Rect:
 
     @property
     def area(self) -> float:
+        """Area of the rectangle, in^2."""
         return self.width * self.height
 
     def second_moment_about(self, v: float) -> float:
-        """Second moment of area about the horizontal axis at height v (parallel axis)."""
+        """Second moment of area about a horizontal axis, by the parallel axis theorem.
+
+        Parameters
+        ----------
+        v : float
+            Height of the axis, in, in the profile's coordinates.
+
+        Returns
+        -------
+        float
+            Second moment of area, in^4.
+        """
         return self.width * self.height**3 / 12.0 + self.area * (self.centroid_v - v) ** 2
 
 
@@ -38,6 +50,13 @@ class ChannelSection:
     lip: float = 0.42
 
     def rectangles(self) -> tuple[Rect, ...]:
+        """Split the profile into rectangles.
+
+        Returns
+        -------
+        tuple[Rect, ...]
+            The back, the two flanges and the two lips.
+        """
         a, t, lip = self.half_width, self.thickness, self.lip
         back = Rect(2 * a, t, -a + t / 2)
         flange = Rect(t, 2 * a - t, t / 2)
@@ -46,10 +65,12 @@ class ChannelSection:
 
     @property
     def area(self) -> float:
+        """Cross-sectional area, in^2."""
         return sum(r.area for r in self.rectangles())
 
     @property
     def centroid_v(self) -> float:
+        """Height of the centroid, in, measured from the middle of the profile."""
         return sum(r.area * r.centroid_v for r in self.rectangles()) / self.area
 
     @property
@@ -66,6 +87,7 @@ class ChannelSection:
 
     @property
     def weight_per_inch(self) -> float:
+        """Weight of the strut per inch of length, lb/in."""
         return self.area * STEEL_DENSITY
 
     @property

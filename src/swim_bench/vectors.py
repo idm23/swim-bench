@@ -26,12 +26,48 @@ class Vec3:
         return Vec3(-self.x, -self.y, -self.z)
 
     def scale(self, k: float) -> "Vec3":
+        """Multiply every component by a number.
+
+        Parameters
+        ----------
+        k : float
+            Factor; negative values reverse the vector.
+
+        Returns
+        -------
+        Vec3
+            The scaled vector.
+        """
         return Vec3(k * self.x, k * self.y, k * self.z)
 
     def dot(self, other: "Vec3") -> float:
+        """Dot product with another vector.
+
+        Parameters
+        ----------
+        other : Vec3
+            Right-hand operand.
+
+        Returns
+        -------
+        float
+            The dot product.
+        """
         return self.x * other.x + self.y * other.y + self.z * other.z
 
     def cross(self, other: "Vec3") -> "Vec3":
+        """Right-handed cross product with another vector.
+
+        Parameters
+        ----------
+        other : Vec3
+            Right-hand operand.
+
+        Returns
+        -------
+        Vec3
+            The vector ``self x other``.
+        """
         return Vec3(
             self.y * other.z - self.z * other.y,
             self.z * other.x - self.x * other.z,
@@ -39,9 +75,28 @@ class Vec3:
         )
 
     def norm(self) -> float:
+        """Euclidean length.
+
+        Returns
+        -------
+        float
+            The length, never negative.
+        """
         return math.sqrt(self.dot(self))
 
     def unit(self) -> "Vec3":
+        """The vector of length one in the same direction.
+
+        Returns
+        -------
+        Vec3
+            The unit vector.
+
+        Raises
+        ------
+        ZeroDivisionError
+            If the vector has zero length.
+        """
         return self.scale(1.0 / self.norm())
 
 

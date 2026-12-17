@@ -49,7 +49,12 @@ select = [
     "RUF",     # ruff's own checks
     "ANN",     # every function annotated, never with Any
     "PLW0603", # no global statement
+    "D102", "D103", # every public method and function has a docstring
+    "D405", "D406", "D407", "D409", "D410", "D411", "D412", "D414", "D419", # numpy sections, well formed
 ]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
 
 [tool.pyright]
 include = ["src", "tests"]

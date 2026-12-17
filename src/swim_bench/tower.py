@@ -55,14 +55,17 @@ class TowerGeometry:
 
     @property
     def half(self) -> float:
+        """Half the strut's width, in: the distance from a strut's centreline to its face."""
         return self.strut.half_width
 
     @property
     def post_base_y(self) -> float:
+        """Height of the post's bottom end, in: it stands on the cross rail and the fore-aft rail."""
         return 4 * self.half  # cross rail, then the fore-aft rail on top of it
 
     @property
     def post_top_y(self) -> float:
+        """Height of the post's top end, in."""
         return self.post_base_y + self.post_length
 
     @property
@@ -77,6 +80,7 @@ class TowerGeometry:
 
     @property
     def rear_crossbar_x(self) -> float:
+        """Fore-aft position of the rear crossbar, in, over the back end of the head arm."""
         return -(self.head_arm_length - self.head_arm_forward) + self.half
 
     @property
@@ -86,13 +90,41 @@ class TowerGeometry:
 
     @property
     def front_foot_x(self) -> float:
+        """Fore-aft position of the front foot's leading face, in."""
         return self.foot_xs[1] + self.half
 
     def strut_part(self, name: str, length: float, position: Vec3) -> Part:
+        """A length of strut as a part, weighed from its cross-section.
+
+        Parameters
+        ----------
+        name : str
+            What the part is called.
+        length : float
+            Length of the strut, in.
+        position : Vec3
+            Centre of mass, in.
+
+        Returns
+        -------
+        Part
+            The part.
+        """
         return Part(name, self.strut.weight_per_inch * length, position)
 
     def frame_parts(self, exit_height: float) -> tuple[Part, ...]:
-        """Everything bolted to the frame: not the yoke, floating pulleys, pin or plates."""
+        """Everything bolted to the frame: not the yoke, floating pulleys, pin or plates.
+
+        Parameters
+        ----------
+        exit_height : float
+            Height of the carriage bar's centre off the floor, in.
+
+        Returns
+        -------
+        tuple[Part, ...]
+            The parts with their weights and positions.
+        """
         h, s = self.half, self.strut_part
         z = self.line_z
         arm_y = self.post_top_y + h
@@ -126,7 +158,13 @@ class TowerGeometry:
         return tuple(parts)
 
     def support_points(self) -> tuple[PlanPoint, ...]:
-        """Corners of everything touching the floor: the cross rail and the three feet."""
+        """Corners of everything touching the floor: the cross rail and the three feet.
+
+        Returns
+        -------
+        tuple[PlanPoint, ...]
+            The corners, in no particular order.
+        """
         h = self.half
         half_cross, half_foot = self.cross_rail_length / 2, self.foot_length / 2
         points = [PlanPoint(x, z) for x in (-h, h) for z in (-half_cross, half_cross)]
@@ -140,10 +178,34 @@ class TowerGeometry:
 
 
 def total_weight(parts: tuple[Part, ...]) -> float:
+    """Sum of the parts' weights.
+
+    Parameters
+    ----------
+    parts : tuple[Part, ...]
+        Parts to weigh.
+
+    Returns
+    -------
+    float
+        Total weight, lb.
+    """
     return sum(p.weight for p in parts)
 
 
 def centre_of_mass(parts: tuple[Part, ...]) -> Vec3:
+    """Weighted mean of the parts' positions.
+
+    Parameters
+    ----------
+    parts : tuple[Part, ...]
+        Parts to combine; their total weight must not be zero.
+
+    Returns
+    -------
+    Vec3
+        Centre of mass, in.
+    """
     w = total_weight(parts)
     acc = Vec3(0.0, 0.0, 0.0)
     for p in parts:
